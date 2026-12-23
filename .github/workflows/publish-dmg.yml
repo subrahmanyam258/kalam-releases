@@ -19,7 +19,7 @@ on:
       title:
         description: 'Release title'
         required: true
-        default: 'Kalam for Mac — Build 13 (v2.0)'
+        default: 'Kalam for Mac — Build 14 (v2.1)'
         type: string
 
 permissions:
@@ -49,20 +49,24 @@ jobs:
           TITLE: ${{ inputs.title }}
         run: |
           cat <<'EOF' > notes.md
-          ## Kalam for Mac — Build 13 / v2.0 (Universal — Apple Silicon & Intel)
+          ## Kalam for Mac — Build 14 / v2.1 (Universal — Apple Silicon & Intel)
 
           ### Install instructions
           1. Download **Kalam-mac.dmg** below and open it.
           2. Drag **Kalam** into your **Applications** folder.
           3. On first open, if macOS warns about an unidentified developer: right-click **Kalam** in Applications → **Open** (or go to **System Settings → Privacy & Security → Open Anyway**).
 
-          ### What's new in Build 13 (Kalam v2.0)
-          - **Story Co-Writer Chat** in **New Script** (primary), **Storyboard**, and **Workbench** — collapsible right-side split panel with English structure + Romanized **Tenglish** / Telugu script / pure English toggle, Option A/B/C forks, interactive radio decision cards, **Confirm & Lock** per field (locked fields never silently overwritten), 3 follow-up chips, and a zero-key **Copy for Free AI / Paste reply** bridge for ChatGPT & Gemini.
-          - **Optional Frame Captions in Storyboard** — toggle **Show captions** off for pure visual-only boards, add blank shots with **+ Visual frame**, and export clean visual PDFs/decks.
-          - **Scoped Session Management** — isolated per project, section, and scene with switch, **+ New**, **Branch**, **Rename**, **Delete**, pinned guardrails, and rolling context carry-over.
-          - **Request Control Panel & Budget Alerts** (Models / Settings) — tracks every text, image, and Free AI request segregated **By Model**, **By Section**, **By Project & Session**, and a searchable/filterable **Request Log** with secret-scrubbed previews, daily/total budget warnings, and Summary / Full Log CSV exports.
-          - **Universal "See prompt" + Copy bar** across all 9 sections, plus updated **? How it works** guides and **What's new**.
-          - 100% backward compatible with previous projects, boards, skills, styles, API keys, and usage totals.
+          ### What's new in Build 14 (v2.1)
+          - **Highlighted Free AI ($0) Pro Tips** across **? How it works** (Review, Panels, Workbench, Storyboard, Models, Control Panel, New Script) and inside the empty **Story Co-Writer Chat** card — encouraging free ChatGPT / Gemini copy-paste brainstorming to save API spend.
+          - **Dedicated "Free AI ($0)" walkthrough step (Step 13)** with visual diagram explaining **Copy for Free AI → ChatGPT / Gemini → Paste reply → Auto-fill & Lock**.
+          - **Selectable Version / Build History in What’s New** — pick **Build 14 · v2.1**, **Build 13 · v2.0**, **Build 12**, **Build 11**, or **All builds** to see exactly what changed in each release.
+
+          ### Included from Build 13 (v2.0)
+          - **Story Co-Writer Chat** (Tenglish/Telugu/English, Option A/B/C, decision cards, Confirm & Lock, Free ChatGPT/Gemini bridge)
+          - **Optional Frame Captions** & **+ Visual frame** in Storyboard
+          - **Scoped Session Management** (+ New, Branch, Rename, Delete, pinned guardrails)
+          - **Request Control Panel & Budget Alerts** (By Model, By Section, By Project & Session, searchable Request Log with scrubbed previews)
+          - **Universal "See prompt" + Copy bar** across all 9 sections
           EOF
           if gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
             gh release upload "$TAG" Kalam-mac.dmg -R "$REPO" --clobber
