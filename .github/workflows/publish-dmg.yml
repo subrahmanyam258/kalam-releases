@@ -1,0 +1,71 @@
+name: Publish DMG Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      gdrive_id:
+        description: 'Google Drive file ID for Kalam-mac.dmg'
+        required: true
+        type: string
+      sha256:
+        description: 'Expected SHA-256 checksum'
+        required: true
+        type: string
+      tag:
+        description: 'Release tag'
+        required: true
+        default: 'mac-latest'
+        type: string
+      title:
+        description: 'Release title'
+        required: true
+        default: 'Kalam for Mac — Build 12'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download and verify Kalam-mac.dmg
+        env:
+          GDRIVE_ID: ${{ inputs.gdrive_id }}
+          EXPECTED_SHA: ${{ inputs.sha256 }}
+        run: |
+          curl -fSL "https://drive.usercontent.google.com/download?id=${GDRIVE_ID}&export=download&confirm=t" -o Kalam-mac.dmg
+          ls -lh Kalam-mac.dmg
+          ACTUAL_SHA="$(sha256sum Kalam-mac.dmg | awk '{print $1}')"
+          echo "Actual SHA-256:   $ACTUAL_SHA"
+          echo "Expected SHA-256: $EXPECTED_SHA"
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
+        run: |
+          cat <<'EOF' > notes.md
+          ## Kalam for Mac (Universal — Apple Silicon & Intel)
+
+          ### Install instructions
+          1. Download **Kalam-mac.dmg** below and open it.
+          2. Drag **Kalam** into your **Applications** folder.
+          3. On first open, if macOS warns about an unidentified developer: right-click **Kalam** in Applications → **Open** (or go to **System Settings → Privacy & Security → Open Anyway**).
+
+          ### What's included in Build 12
+          - Clean darkroom studio redesign with full-width Storyboard workspace
+          - Reliable **Make Storyboard** across Gemini, Claude & OpenAI (with 1-click Google Gemini setup)
+          - Distinct visual styles (Pencil Sketch, Comic, Realistic 2.39:1, Cinematic Colour Key, Blocking Plan)
+          - Setting Lock, Visual Continuity Ref, per-frame Fix/Change overrides, and PDF/PPTX/PNG exports
+          - Visual step-by-step **? How it works** guides on every screen + per-model **Costs incurred** tracker
+          - 100% local & private: scripts, storyboards, and API keys stay encrypted on your Mac
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Kalam-mac.dmg --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes-file notes.md
+          else
+            gh release create "$TAG" Kalam-mac.dmg --title "$TITLE" --notes-file notes.md
+          fi
